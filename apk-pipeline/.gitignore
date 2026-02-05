@@ -1,0 +1,21 @@
+# Private keys
+*.pem
+
+# Environment files
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Docker
+.docker/
+
+# Downloaded APKs
+*.apk
+
+# IDE
+.idea/
+.vscode/

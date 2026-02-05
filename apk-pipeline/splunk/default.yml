@@ -1,0 +1,14 @@
+splunk:
+  hec:
+    enable: true
+    port: 8088
+    ssl: false
+    token: apk-pipeline-hec-token-2024
+  indexes:
+    directory: /opt/splunk/etc/apps/search/local
+    filename: indexes.conf
+    firewall_logs:
+      homePath: $SPLUNK_DB/firewall_logs/db
+      coldPath: $SPLUNK_DB/firewall_logs/colddb
+      thawedPath: $SPLUNK_DB/firewall_logs/thaweddb
+      datatype: event

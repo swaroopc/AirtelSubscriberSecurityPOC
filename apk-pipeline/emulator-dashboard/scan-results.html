@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Results | Subscriber Security</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .header {
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: #2563eb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .logo h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav a {
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.15s;
+        }
+
+        .nav a:hover {
+            background: #f3f4f6;
+            color: #111;
+        }
+
+        .nav a.active {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .stats-bar {
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 24px;
+        }
+
+        .stats-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .stat-icon.total { background: #eff6ff; }
+        .stat-icon.critical { background: #fef2f2; }
+        .stat-icon.high { background: #fffbeb; }
+        .stat-icon.safe { background: #f0fdf4; }
+
+        .stat-info .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .stat-info .value.critical { color: #dc2626; }
+        .stat-info .value.high { color: #d97706; }
+        .stat-info .value.safe { color: #16a34a; }
+
+        .stat-info .label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .refresh-area {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .last-update {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #fff;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 12px 10px 40px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            transition: all 0.15s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+        }
+
+        .filter-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .filter-btn {
+            padding: 8px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #fff;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .filter-btn:hover {
+            border-color: #d1d5db;
+        }
+
+        .filter-btn.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        .results {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .scan-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: box-shadow 0.15s;
+        }
+
+        .scan-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card-main {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .app-section {
+            display: flex;
+            gap: 16px;
+        }
+
+        .app-icon {
+            width: 48px;
+            height: 48px;
+            background: #f3f4f6;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .app-details h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 4px;
+        }
+
+        .package-name {
+            font-size: 13px;
+            color: #2563eb;
+            margin-bottom: 8px;
+            font-family: monospace;
+        }
+
+        .meta-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .meta-tag {
+            padding: 4px 8px;
+            background: #f3f4f6;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .score-section {
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .score-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .score-circle.safe {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 3px solid #bbf7d0;
+        }
+
+        .score-circle.low {
+            background: #f0fdf4;
+            color: #22c55e;
+            border: 3px solid #86efac;
+        }
+
+        .score-circle.medium {
+            background: #fffbeb;
+            color: #d97706;
+            border: 3px solid #fde68a;
+        }
+
+        .score-circle.high {
+            background: #fff7ed;
+            color: #ea580c;
+            border: 3px solid #fed7aa;
+        }
+
+        .score-circle.critical {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 3px solid #fecaca;
+        }
+
+        .score-label {
+            font-size: 11px;
+            color: #9ca3af;
+            text-transform: uppercase;
+        }
+
+        .card-details {
+            padding: 16px 20px;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .detail-section h4 {
+            font-size: 11px;
+            font-weight: 600;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+
+        .vuln-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .vuln-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .vuln-item .label {
+            color: #6b7280;
+        }
+
+        .vuln-item .count {
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .vuln-item .count.critical {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .vuln-item .count.high {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .vuln-item .count.medium {
+            background: #fefce8;
+            color: #ca8a04;
+        }
+
+        .vuln-item .count.low {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .vuln-item .count.zero {
+            background: #f3f4f6;
+            color: #9ca3af;
+        }
+
+        .perm-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .perm-tag {
+            padding: 4px 8px;
+            background: #fef3c7;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #92400e;
+        }
+
+        .perm-tag.safe {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .info-item {
+            font-size: 13px;
+        }
+
+        .info-item .label {
+            color: #9ca3af;
+            font-size: 11px;
+        }
+
+        .info-item .value {
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .card-footer {
+            padding: 12px 20px;
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .source-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .domain-tag {
+            padding: 4px 8px;
+            background: #eff6ff;
+            border-radius: 4px;
+            color: #2563eb;
+            font-size: 12px;
+        }
+
+        .status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status.completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status.processing {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e5e7eb;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty h3 {
+            font-size: 16px;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+
+        .empty p {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .scan-card {
+            cursor: pointer;
+        }
+
+        /* Detail Panel Overlay */
+        .detail-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .detail-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Detail Panel */
+        .detail-panel {
+            position: fixed;
+            top: 0;
+            right: -600px;
+            width: 600px;
+            max-width: 100%;
+            height: 100%;
+            background: #fff;
+            box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .detail-panel.active {
+            right: 0;
+        }
+
+        .detail-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            background: #f9fafb;
+        }
+
+        .detail-header-info {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .detail-app-icon {
+            width: 56px;
+            height: 56px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .detail-app-info h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 4px;
+        }
+
+        .detail-app-info .pkg {
+            font-size: 13px;
+            color: #2563eb;
+            font-family: monospace;
+            margin-bottom: 8px;
+        }
+
+        .detail-app-info .version-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #eff6ff;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #2563eb;
+            font-weight: 500;
+        }
+
+        .close-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fff;
+            color: #6b7280;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .close-btn:hover {
+            background: #f3f4f6;
+            color: #111;
+        }
+
+        .detail-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .detail-section {
+            margin-bottom: 28px;
+        }
+
+        .detail-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-section-title span {
+            font-size: 14px;
+        }
+
+        /* Score Card */
+        .score-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .score-big {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .score-big.safe {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 4px solid #bbf7d0;
+        }
+
+        .score-big.low {
+            background: #f0fdf4;
+            color: #22c55e;
+            border: 4px solid #86efac;
+        }
+
+        .score-big.medium {
+            background: #fffbeb;
+            color: #d97706;
+            border: 4px solid #fde68a;
+        }
+
+        .score-big.high {
+            background: #fff7ed;
+            color: #ea580c;
+            border: 4px solid #fed7aa;
+        }
+
+        .score-big.critical {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 4px solid #fecaca;
+        }
+
+        .score-info h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 4px;
+        }
+
+        .score-info p {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        /* Vulnerability Grid */
+        .vuln-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .vuln-box {
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid transparent;
+        }
+
+        .vuln-box.critical {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .vuln-box.high {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+
+        .vuln-box.medium {
+            background: #fefce8;
+            border-color: #fef08a;
+        }
+
+        .vuln-box.low {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .vuln-box .count {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .vuln-box.critical .count { color: #dc2626; }
+        .vuln-box.high .count { color: #d97706; }
+        .vuln-box.medium .count { color: #ca8a04; }
+        .vuln-box.low .count { color: #16a34a; }
+
+        .vuln-box .label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .vuln-box.critical .label { color: #991b1b; }
+        .vuln-box.high .label { color: #92400e; }
+        .vuln-box.medium .label { color: #854d0e; }
+        .vuln-box.low .label { color: #166534; }
+
+        /* Permissions */
+        .perm-summary {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .perm-stat {
+            padding: 12px 16px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .perm-stat .num {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .perm-stat.danger .num {
+            color: #dc2626;
+        }
+
+        .perm-stat .lbl {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+
+        .perm-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .perm-item {
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 13px;
+        }
+
+        .perm-item:last-child {
+            border-bottom: none;
+        }
+
+        .perm-item.dangerous {
+            background: #fef2f2;
+        }
+
+        .perm-item .icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .perm-item.dangerous .icon {
+            background: #fee2e2;
+        }
+
+        .perm-item:not(.dangerous) .icon {
+            background: #f3f4f6;
+        }
+
+        .perm-item .name {
+            flex: 1;
+            color: #374151;
+            word-break: break-all;
+        }
+
+        .perm-item .badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .perm-item.dangerous .badge {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        /* Info Grid */
+        .info-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .info-detail-item {
+            padding: 14px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .info-detail-item .lbl {
+            font-size: 11px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .info-detail-item .val {
+            font-size: 14px;
+            font-weight: 500;
+            color: #111;
+            word-break: break-all;
+        }
+
+        .info-detail-item .val.mono {
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        /* Source Event */
+        .source-card {
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .source-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .source-row:last-child {
+            border-bottom: none;
+        }
+
+        .source-row .lbl {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .source-row .val {
+            font-size: 13px;
+            font-weight: 500;
+            color: #111;
+        }
+
+        .source-row .val.url {
+            color: #2563eb;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Actions */
+        .detail-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #e5e7eb;
+            background: #f9fafb;
+            display: flex;
+            gap: 12px;
+        }
+
+        .detail-footer .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .stats-content {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            .card-main {
+                grid-template-columns: 1fr;
+            }
+
+            .card-details {
+                grid-template-columns: 1fr;
+            }
+
+            .score-section {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .score-circle {
+                margin: 0;
+            }
+
+            .detail-panel {
+                width: 100%;
+            }
+
+            .vuln-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .info-detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🛡️</div>
+                <h1>Subscriber Security</h1>
+            </div>
+            <nav class="nav">
+                <a href="/dashboard.html">Dashboard</a>
+                <a href="/live-monitor.html">Live Monitor</a>
+                <a href="/scan-results.html" class="active">Scan Results</a>
+            </nav>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stats-content">
+            <div class="stat">
+                <div class="stat-icon total">📊</div>
+                <div class="stat-info">
+                    <div class="value" id="stat-total">--</div>
+                    <div class="label">Total Scans</div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon critical">🚨</div>
+                <div class="stat-info">
+                    <div class="value critical" id="stat-critical">--</div>
+                    <div class="label">Critical</div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon high">⚠️</div>
+                <div class="stat-info">
+                    <div class="value high" id="stat-high">--</div>
+                    <div class="label">High Risk</div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon safe">✅</div>
+                <div class="stat-info">
+                    <div class="value safe" id="stat-safe">--</div>
+                    <div class="label">Safe</div>
+                </div>
+            </div>
+            <div class="refresh-area">
+                <span class="last-update">Updated: <span id="last-update">--</span></span>
+                <button class="btn btn-primary" onclick="loadScans()">↻ Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="main">
+        <div class="filters">
+            <div class="search-box">
+                <input type="text" id="search" placeholder="Search apps, packages, domains...">
+            </div>
+            <div class="filter-btns">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="critical">Critical</button>
+                <button class="filter-btn" data-filter="high">High</button>
+                <button class="filter-btn" data-filter="safe">Safe</button>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Loading scan results...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Detail Panel Overlay -->
+    <div class="detail-overlay" id="detail-overlay"></div>
+
+    <!-- Detail Panel -->
+    <div class="detail-panel" id="detail-panel">
+        <div class="detail-header">
+            <div class="detail-header-info">
+                <div class="detail-app-icon" id="detail-icon">📦</div>
+                <div class="detail-app-info">
+                    <h2 id="detail-app-name">App Name</h2>
+                    <div class="pkg" id="detail-pkg">com.example.app</div>
+                    <span class="version-badge" id="detail-version">v1.0.0</span>
+                </div>
+            </div>
+            <button class="close-btn" id="close-detail">✕</button>
+        </div>
+        <div class="detail-body">
+            <!-- Risk Score Section -->
+            <div class="detail-section">
+                <div class="detail-section-title"><span>🎯</span> Risk Assessment</div>
+                <div class="score-card">
+                    <div class="score-big safe" id="detail-score">0.0</div>
+                    <div class="score-info">
+                        <h3 id="detail-risk-label">Safe</h3>
+                        <p id="detail-risk-desc">This application has no significant security issues detected.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vulnerabilities Section -->
+            <div class="detail-section">
+                <div class="detail-section-title"><span>🛡️</span> Vulnerabilities</div>
+                <div class="vuln-grid" id="detail-vuln-grid">
+                    <div class="vuln-box critical">
+                        <div class="count" id="vuln-critical">0</div>
+                        <div class="label">Critical</div>
+                    </div>
+                    <div class="vuln-box high">
+                        <div class="count" id="vuln-high">0</div>
+                        <div class="label">High</div>
+                    </div>
+                    <div class="vuln-box medium">
+                        <div class="count" id="vuln-medium">0</div>
+                        <div class="label">Medium</div>
+                    </div>
+                    <div class="vuln-box low">
+                        <div class="count" id="vuln-low">0</div>
+                        <div class="label">Low</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Permissions Section -->
+            <div class="detail-section">
+                <div class="detail-section-title"><span>🔐</span> Permissions</div>
+                <div class="perm-summary">
+                    <div class="perm-stat">
+                        <div class="num" id="perm-total">0</div>
+                        <div class="lbl">Total</div>
+                    </div>
+                    <div class="perm-stat danger">
+                        <div class="num" id="perm-dangerous">0</div>
+                        <div class="lbl">Dangerous</div>
+                    </div>
+                </div>
+                <div class="perm-list" id="perm-list">
+                    <!-- Permissions will be populated here -->
+                </div>
+            </div>
+
+            <!-- App Information Section -->
+            <div class="detail-section">
+                <div class="detail-section-title"><span>📱</span> Application Details</div>
+                <div class="info-detail-grid">
+                    <div class="info-detail-item">
+                        <div class="lbl">File Size</div>
+                        <div class="val" id="detail-size">--</div>
+                    </div>
+                    <div class="info-detail-item">
+                        <div class="lbl">Target SDK</div>
+                        <div class="val" id="detail-target-sdk">--</div>
+                    </div>
+                    <div class="info-detail-item">
+                        <div class="lbl">Min SDK</div>
+                        <div class="val" id="detail-min-sdk">--</div>
+                    </div>
+                    <div class="info-detail-item">
+                        <div class="lbl">Security Score</div>
+                        <div class="val" id="detail-sec-score">--</div>
+                    </div>
+                    <div class="info-detail-item">
+                        <div class="lbl">File Hash (MD5)</div>
+                        <div class="val mono" id="detail-hash">--</div>
+                    </div>
+                    <div class="info-detail-item">
+                        <div class="lbl">Scan ID</div>
+                        <div class="val mono" id="detail-scan-id">--</div>
+                    </div>
+                    <div class="info-detail-item">
+                        <div class="lbl">Storage Bucket</div>
+                        <div class="val" id="detail-bucket">--</div>
+                    </div>
+                    <div class="info-detail-item">
+                        <div class="lbl">Status</div>
+                        <div class="val" id="detail-status">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Source Event Section -->
+            <div class="detail-section">
+                <div class="detail-section-title"><span>📡</span> Detection Source</div>
+                <div class="source-card">
+                    <div class="source-row">
+                        <span class="lbl">Event ID</span>
+                        <span class="val" id="source-event-id">--</span>
+                    </div>
+                    <div class="source-row">
+                        <span class="lbl">Source IP</span>
+                        <span class="val" id="source-ip">--</span>
+                    </div>
+                    <div class="source-row">
+                        <span class="lbl">Domain</span>
+                        <span class="val" id="source-domain">--</span>
+                    </div>
+                    <div class="source-row">
+                        <span class="lbl">Download URL</span>
+                        <span class="val url" id="source-url" title="">--</span>
+                    </div>
+                    <div class="source-row">
+                        <span class="lbl">Detected At</span>
+                        <span class="val" id="source-detected">--</span>
+                    </div>
+                    <div class="source-row">
+                        <span class="lbl">Scan Completed</span>
+                        <span class="val" id="source-completed">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="detail-footer">
+            <a class="btn btn-primary" id="btn-mobsf" href="#" target="_blank">📊 View in MobSF</a>
+            <button class="btn" id="btn-download">📥 Download APK</button>
+        </div>
+    </div>
+
+    <script>
+        // Auth check
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = '/';
+        }
+
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('username');
+            window.location.href = '/';
+        }
+
+        var API_BASE = 'http://' + window.location.hostname + ':3001';
+        var allScans = [];
+        var currentFilter = 'all';
+        var searchTerm = '';
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return '0 B';
+            var k = 1024;
+            var sizes = ['B', 'KB', 'MB', 'GB'];
+            var i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function formatDate(iso) {
+            if (!iso) return '--';
+            var d = new Date(iso);
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function getThreat(scan) {
+            var v = scan.vulnerabilities || {};
+            if (v.critical > 0) return 'critical';
+            if (v.high > 0) return 'high';
+            if (v.medium > 0) return 'medium';
+            if (v.low > 0) return 'low';
+            return 'safe';
+        }
+
+        function calcScore(scan) {
+            var v = scan.vulnerabilities || {};
+            var s = (v.critical || 0) * 4 + (v.high || 0) * 2 + (v.medium || 0) * 1 + (v.low || 0) * 0.5;
+            return Math.min(10, s);
+        }
+
+        function getScoreClass(score) {
+            if (score >= 8) return 'critical';
+            if (score >= 6) return 'high';
+            if (score >= 4) return 'medium';
+            if (score >= 2) return 'low';
+            return 'safe';
+        }
+
+        function clearEl(el) {
+            while (el.firstChild) el.removeChild(el.firstChild);
+        }
+
+        function createVulnItem(label, count, type) {
+            var item = document.createElement('div');
+            item.className = 'vuln-item';
+
+            var labelEl = document.createElement('span');
+            labelEl.className = 'label';
+            labelEl.textContent = label;
+            item.appendChild(labelEl);
+
+            var countEl = document.createElement('span');
+            countEl.className = 'count ' + (count > 0 ? type : 'zero');
+            countEl.textContent = count;
+            item.appendChild(countEl);
+
+            return item;
+        }
+
+        function createCard(scan) {
+            var threat = getThreat(scan);
+            var score = calcScore(scan);
+            var scoreClass = getScoreClass(score);
+            var v = scan.vulnerabilities || {};
+            var p = scan.permissions || {};
+
+            var card = document.createElement('div');
+            card.className = 'scan-card';
+            card.dataset.threat = threat;
+            card.onclick = function() { openDetail(scan); };
+
+            // Main section
+            var main = document.createElement('div');
+            main.className = 'card-main';
+
+            // App section
+            var appSec = document.createElement('div');
+            appSec.className = 'app-section';
+
+            var icon = document.createElement('div');
+            icon.className = 'app-icon';
+            icon.textContent = '📦';
+            appSec.appendChild(icon);
+
+            var details = document.createElement('div');
+            details.className = 'app-details';
+
+            var h3 = document.createElement('h3');
+            h3.textContent = scan.appName || 'Unknown App';
+            details.appendChild(h3);
+
+            if (scan.packageName) {
+                var pkg = document.createElement('div');
+                pkg.className = 'package-name';
+                pkg.textContent = scan.packageName;
+                details.appendChild(pkg);
+            }
+
+            var metaRow = document.createElement('div');
+            metaRow.className = 'meta-row';
+
+            if (scan.version) {
+                var vTag = document.createElement('span');
+                vTag.className = 'meta-tag';
+                vTag.textContent = 'v' + scan.version;
+                metaRow.appendChild(vTag);
+            }
+
+            var sizeTag = document.createElement('span');
+            sizeTag.className = 'meta-tag';
+            sizeTag.textContent = formatBytes(scan.fileSize);
+            metaRow.appendChild(sizeTag);
+
+            if (scan.targetSdk) {
+                var sdkTag = document.createElement('span');
+                sdkTag.className = 'meta-tag';
+                sdkTag.textContent = 'SDK ' + scan.targetSdk;
+                metaRow.appendChild(sdkTag);
+            }
+
+            if (scan.minSdk) {
+                var minTag = document.createElement('span');
+                minTag.className = 'meta-tag';
+                minTag.textContent = 'Min SDK ' + scan.minSdk;
+                metaRow.appendChild(minTag);
+            }
+
+            details.appendChild(metaRow);
+            appSec.appendChild(details);
+            main.appendChild(appSec);
+
+            // Score section
+            var scoreSec = document.createElement('div');
+            scoreSec.className = 'score-section';
+
+            var circle = document.createElement('div');
+            circle.className = 'score-circle ' + scoreClass;
+            circle.textContent = score.toFixed(1);
+            scoreSec.appendChild(circle);
+
+            var scoreLabel = document.createElement('div');
+            scoreLabel.className = 'score-label';
+            scoreLabel.textContent = 'Risk Score';
+            scoreSec.appendChild(scoreLabel);
+
+            main.appendChild(scoreSec);
+            card.appendChild(main);
+
+            // Details section
+            var detailsDiv = document.createElement('div');
+            detailsDiv.className = 'card-details';
+
+            // Vulnerabilities
+            var vulnSec = document.createElement('div');
+            vulnSec.className = 'detail-section';
+
+            var vulnH4 = document.createElement('h4');
+            vulnH4.textContent = 'Vulnerabilities';
+            vulnSec.appendChild(vulnH4);
+
+            var vulnList = document.createElement('div');
+            vulnList.className = 'vuln-list';
+            vulnList.appendChild(createVulnItem('Critical', v.critical || 0, 'critical'));
+            vulnList.appendChild(createVulnItem('High', v.high || 0, 'high'));
+            vulnList.appendChild(createVulnItem('Medium', v.medium || 0, 'medium'));
+            vulnList.appendChild(createVulnItem('Low', v.low || 0, 'low'));
+            vulnSec.appendChild(vulnList);
+
+            detailsDiv.appendChild(vulnSec);
+
+            // Permissions
+            var permSec = document.createElement('div');
+            permSec.className = 'detail-section';
+
+            var permH4 = document.createElement('h4');
+            permH4.textContent = 'Permissions (' + (p.total || 0) + ' total)';
+            permSec.appendChild(permH4);
+
+            var permTags = document.createElement('div');
+            permTags.className = 'perm-tags';
+
+            var dangerous = p.dangerous || [];
+            if (dangerous.length > 0) {
+                dangerous.slice(0, 5).forEach(function(perm) {
+                    var tag = document.createElement('span');
+                    tag.className = 'perm-tag';
+                    tag.textContent = perm.replace('android.permission.', '');
+                    permTags.appendChild(tag);
+                });
+                if (dangerous.length > 5) {
+                    var more = document.createElement('span');
+                    more.className = 'perm-tag';
+                    more.textContent = '+' + (dangerous.length - 5) + ' more';
+                    permTags.appendChild(more);
+                }
+            } else {
+                var safe = document.createElement('span');
+                safe.className = 'perm-tag safe';
+                safe.textContent = 'No dangerous permissions';
+                permTags.appendChild(safe);
+            }
+
+            permSec.appendChild(permTags);
+            detailsDiv.appendChild(permSec);
+
+            // File Info
+            var infoSec = document.createElement('div');
+            infoSec.className = 'detail-section';
+
+            var infoH4 = document.createElement('h4');
+            infoH4.textContent = 'File Information';
+            infoSec.appendChild(infoH4);
+
+            var infoGrid = document.createElement('div');
+            infoGrid.className = 'info-grid';
+
+            var infos = [
+                ['Hash', scan.fileHash ? scan.fileHash.substring(0, 12) + '...' : '--'],
+                ['Storage', scan.storageBucket || '--'],
+                ['Security Score', scan.securityScore || '0'],
+                ['Scan ID', scan.scanId ? scan.scanId.split('_')[1] : '--']
+            ];
+
+            infos.forEach(function(info) {
+                var item = document.createElement('div');
+                item.className = 'info-item';
+
+                var label = document.createElement('div');
+                label.className = 'label';
+                label.textContent = info[0];
+                item.appendChild(label);
+
+                var val = document.createElement('div');
+                val.className = 'value';
+                val.textContent = info[1];
+                item.appendChild(val);
+
+                infoGrid.appendChild(item);
+            });
+
+            infoSec.appendChild(infoGrid);
+            detailsDiv.appendChild(infoSec);
+
+            card.appendChild(detailsDiv);
+
+            // Footer
+            var footer = document.createElement('div');
+            footer.className = 'card-footer';
+
+            var sourceInfo = document.createElement('div');
+            sourceInfo.className = 'source-info';
+
+            if (scan.sourceEvent && scan.sourceEvent.destDomain) {
+                var domain = document.createElement('span');
+                domain.className = 'domain-tag';
+                domain.textContent = scan.sourceEvent.destDomain;
+                sourceInfo.appendChild(domain);
+            }
+
+            var time = document.createElement('span');
+            time.textContent = formatDate(scan.completedAt || scan.timestamp);
+            sourceInfo.appendChild(time);
+
+            footer.appendChild(sourceInfo);
+
+            var status = document.createElement('span');
+            status.className = 'status ' + (scan.status || 'completed').toLowerCase();
+            status.textContent = scan.status || 'COMPLETED';
+            footer.appendChild(status);
+
+            card.appendChild(footer);
+
+            return card;
+        }
+
+        function updateStats() {
+            var total = allScans.length;
+            var critical = 0, high = 0, safe = 0;
+
+            allScans.forEach(function(s) {
+                var t = getThreat(s);
+                if (t === 'critical') critical++;
+                else if (t === 'high') high++;
+                else if (t === 'safe') safe++;
+            });
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-critical').textContent = critical;
+            document.getElementById('stat-high').textContent = high;
+            document.getElementById('stat-safe').textContent = safe;
+            document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+        }
+
+        function render() {
+            var results = document.getElementById('results');
+            clearEl(results);
+
+            var filtered = allScans.filter(function(s) {
+                if (currentFilter !== 'all') {
+                    var t = getThreat(s);
+                    if (currentFilter === 'safe' && t !== 'safe') return false;
+                    if (currentFilter === 'critical' && t !== 'critical') return false;
+                    if (currentFilter === 'high' && t !== 'high' && t !== 'critical') return false;
+                }
+
+                if (searchTerm) {
+                    var term = searchTerm.toLowerCase();
+                    var name = (s.appName || '').toLowerCase();
+                    var pkg = (s.packageName || '').toLowerCase();
+                    var domain = (s.sourceEvent && s.sourceEvent.destDomain || '').toLowerCase();
+                    if (name.indexOf(term) === -1 && pkg.indexOf(term) === -1 && domain.indexOf(term) === -1) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                var empty = document.createElement('div');
+                empty.className = 'empty';
+
+                var emIcon = document.createElement('div');
+                emIcon.className = 'empty-icon';
+                emIcon.textContent = '🔍';
+                empty.appendChild(emIcon);
+
+                var emH3 = document.createElement('h3');
+                emH3.textContent = 'No results found';
+                empty.appendChild(emH3);
+
+                var emP = document.createElement('p');
+                emP.textContent = 'Try adjusting your search or filters';
+                empty.appendChild(emP);
+
+                results.appendChild(empty);
+                return;
+            }
+
+            filtered.forEach(function(s) {
+                results.appendChild(createCard(s));
+            });
+        }
+
+        function showLoading() {
+            var results = document.getElementById('results');
+            clearEl(results);
+
+            var loading = document.createElement('div');
+            loading.className = 'loading';
+
+            var spinner = document.createElement('div');
+            spinner.className = 'spinner';
+            loading.appendChild(spinner);
+
+            var text = document.createElement('div');
+            text.className = 'loading-text';
+            text.textContent = 'Loading scan results...';
+            loading.appendChild(text);
+
+            results.appendChild(loading);
+        }
+
+        function loadScans() {
+            showLoading();
+
+            fetch(API_BASE + '/api/scans?limit=100')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    allScans = data.scans || [];
+                    updateStats();
+                    render();
+                })
+                .catch(function(err) {
+                    console.error('Error:', err);
+                    var results = document.getElementById('results');
+                    clearEl(results);
+
+                    var empty = document.createElement('div');
+                    empty.className = 'empty';
+
+                    var emIcon = document.createElement('div');
+                    emIcon.className = 'empty-icon';
+                    emIcon.textContent = '⚠️';
+                    empty.appendChild(emIcon);
+
+                    var emH3 = document.createElement('h3');
+                    emH3.textContent = 'Connection Error';
+                    empty.appendChild(emH3);
+
+                    var emP = document.createElement('p');
+                    emP.textContent = 'Failed to load scan results';
+                    empty.appendChild(emP);
+
+                    results.appendChild(empty);
+                });
+        }
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(function(b) {
+                    b.classList.remove('active');
+                });
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                render();
+            });
+        });
+
+        // Search
+        var searchInput = document.getElementById('search');
+        var searchTimeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(function() {
+                searchTerm = searchInput.value;
+                render();
+            }, 300);
+        });
+
+        // Auto refresh
+        setInterval(loadScans, 30000);
+
+        // Detail Panel functionality
+        var overlay = document.getElementById('detail-overlay');
+        var panel = document.getElementById('detail-panel');
+        var closeBtn = document.getElementById('close-detail');
+
+        function openDetail(scan) {
+            var v = scan.vulnerabilities || {};
+            var p = scan.permissions || {};
+            var src = scan.sourceEvent || {};
+            var score = calcScore(scan);
+            var scoreClass = getScoreClass(score);
+
+            // App info
+            document.getElementById('detail-app-name').textContent = scan.appName || 'Unknown App';
+            document.getElementById('detail-pkg').textContent = scan.packageName || '--';
+            document.getElementById('detail-version').textContent = 'v' + (scan.version || '?');
+
+            // Score
+            var scoreEl = document.getElementById('detail-score');
+            scoreEl.textContent = score.toFixed(1);
+            scoreEl.className = 'score-big ' + scoreClass;
+
+            // Risk label and description
+            var riskLabel = document.getElementById('detail-risk-label');
+            var riskDesc = document.getElementById('detail-risk-desc');
+
+            if (scoreClass === 'critical') {
+                riskLabel.textContent = 'Critical Risk';
+                riskDesc.textContent = 'This application has critical security vulnerabilities that require immediate attention.';
+            } else if (scoreClass === 'high') {
+                riskLabel.textContent = 'High Risk';
+                riskDesc.textContent = 'This application has high severity issues that should be reviewed before use.';
+            } else if (scoreClass === 'medium') {
+                riskLabel.textContent = 'Medium Risk';
+                riskDesc.textContent = 'This application has moderate security concerns that may need attention.';
+            } else if (scoreClass === 'low') {
+                riskLabel.textContent = 'Low Risk';
+                riskDesc.textContent = 'This application has minor security issues with limited impact.';
+            } else {
+                riskLabel.textContent = 'Safe';
+                riskDesc.textContent = 'This application has no significant security issues detected.';
+            }
+
+            // Vulnerabilities
+            document.getElementById('vuln-critical').textContent = v.critical || 0;
+            document.getElementById('vuln-high').textContent = v.high || 0;
+            document.getElementById('vuln-medium').textContent = v.medium || 0;
+            document.getElementById('vuln-low').textContent = v.low || 0;
+
+            // Permissions
+            var dangerous = p.dangerous || [];
+            document.getElementById('perm-total').textContent = p.total || 0;
+            document.getElementById('perm-dangerous').textContent = dangerous.length;
+
+            var permList = document.getElementById('perm-list');
+            clearEl(permList);
+
+            if (dangerous.length > 0) {
+                dangerous.forEach(function(perm) {
+                    var item = document.createElement('div');
+                    item.className = 'perm-item dangerous';
+
+                    var icon = document.createElement('div');
+                    icon.className = 'icon';
+                    icon.textContent = '⚠️';
+                    item.appendChild(icon);
+
+                    var name = document.createElement('span');
+                    name.className = 'name';
+                    name.textContent = perm.replace('android.permission.', '');
+                    item.appendChild(name);
+
+                    var badge = document.createElement('span');
+                    badge.className = 'badge';
+                    badge.textContent = 'Dangerous';
+                    item.appendChild(badge);
+
+                    permList.appendChild(item);
+                });
+            } else {
+                var noPerms = document.createElement('div');
+                noPerms.className = 'perm-item';
+
+                var icon = document.createElement('div');
+                icon.className = 'icon';
+                icon.textContent = '✅';
+                noPerms.appendChild(icon);
+
+                var name = document.createElement('span');
+                name.className = 'name';
+                name.textContent = 'No dangerous permissions detected';
+                noPerms.appendChild(name);
+
+                permList.appendChild(noPerms);
+            }
+
+            // App details
+            document.getElementById('detail-size').textContent = formatBytes(scan.fileSize);
+            document.getElementById('detail-target-sdk').textContent = scan.targetSdk || '--';
+            document.getElementById('detail-min-sdk').textContent = scan.minSdk || '--';
+            document.getElementById('detail-sec-score').textContent = scan.securityScore || '0';
+            document.getElementById('detail-hash').textContent = scan.fileHash || '--';
+            document.getElementById('detail-scan-id').textContent = scan.scanId || '--';
+            document.getElementById('detail-bucket').textContent = scan.storageBucket || '--';
+            document.getElementById('detail-status').textContent = scan.status || 'COMPLETED';
+
+            // Source event
+            document.getElementById('source-event-id').textContent = src.eventId || '--';
+            document.getElementById('source-ip').textContent = src.srcIp || '--';
+            document.getElementById('source-domain').textContent = src.destDomain || '--';
+
+            var urlEl = document.getElementById('source-url');
+            var destUrl = src.destUrl || '--';
+            urlEl.textContent = destUrl.length > 50 ? destUrl.substring(0, 50) + '...' : destUrl;
+            urlEl.title = destUrl;
+
+            document.getElementById('source-detected').textContent = formatDate(src.detectedAt);
+            document.getElementById('source-completed').textContent = formatDate(scan.completedAt);
+
+            // MobSF link
+            var mobsfBtn = document.getElementById('btn-mobsf');
+            if (scan.fileHash) {
+                mobsfBtn.href = 'http://' + window.location.hostname + ':8000/static_analyzer/' + scan.fileHash + '/';
+                mobsfBtn.style.pointerEvents = 'auto';
+                mobsfBtn.style.opacity = '1';
+            } else {
+                mobsfBtn.href = '#';
+                mobsfBtn.style.pointerEvents = 'none';
+                mobsfBtn.style.opacity = '0.5';
+            }
+
+            // Download button
+            var downloadBtn = document.getElementById('btn-download');
+            downloadBtn.onclick = function() {
+                if (scan.s3Key) {
+                    alert('APK stored at: ' + scan.storageBucket + '/' + scan.s3Key);
+                } else {
+                    alert('APK file information not available');
+                }
+            };
+
+            // Show panel
+            overlay.classList.add('active');
+            panel.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetail() {
+            overlay.classList.remove('active');
+            panel.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        closeBtn.addEventListener('click', closeDetail);
+        overlay.addEventListener('click', closeDetail);
+
+        // Close on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && panel.classList.contains('active')) {
+                closeDetail();
+            }
+        });
+
+        // Init
+        window.onload = loadScans;
+    </script>
+</body>
+</html>

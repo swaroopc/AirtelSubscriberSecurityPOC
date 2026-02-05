@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Monitor | Subscriber Security</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: #2563eb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .logo h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav a {
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.15s;
+        }
+
+        .nav a:hover {
+            background: #f3f4f6;
+            color: #111;
+        }
+
+        .nav a.active {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logout-btn {
+            padding: 6px 12px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge.connected {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.disconnected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 61px);
+        }
+
+        .left-panel {
+            flex: 1;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f9fafb;
+        }
+
+        .panel-header h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .panel-header .icon {
+            font-size: 16px;
+        }
+
+        .emulator-frame {
+            flex: 1;
+            border: none;
+            background: #f3f4f6;
+        }
+
+        .right-panel {
+            flex: 1;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 24px;
+            padding: 12px 16px;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+            align-items: center;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .stat-icon.total { background: #eff6ff; }
+        .stat-icon.apk { background: #fef2f2; }
+        .stat-icon.domains { background: #f0fdf4; }
+
+        .stat-info .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .stat-info .value.apk { color: #dc2626; }
+
+        .stat-info .label {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+
+        .filter-btns {
+            display: flex;
+            gap: 6px;
+            margin-left: auto;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #fff;
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .filter-btn:hover {
+            border-color: #d1d5db;
+        }
+
+        .filter-btn.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        .logs-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            background: #f8f9fa;
+        }
+
+        .log-entry {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid;
+            transition: box-shadow 0.15s;
+        }
+
+        .log-entry:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .log-entry.html { border-left-color: #3b82f6; }
+        .log-entry.json { border-left-color: #22c55e; }
+        .log-entry.image { border-left-color: #a855f7; }
+        .log-entry.js { border-left-color: #eab308; }
+        .log-entry.css { border-left-color: #f97316; }
+        .log-entry.font { border-left-color: #6b7280; }
+        .log-entry.apk { border-left-color: #dc2626; background: #fef2f2; }
+        .log-entry.binary { border-left-color: #475569; }
+        .log-entry.other { border-left-color: #9ca3af; }
+
+        .log-timestamp {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+
+        .log-type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .badge-html { background: #dbeafe; color: #1d4ed8; }
+        .badge-json { background: #dcfce7; color: #166534; }
+        .badge-image { background: #f3e8ff; color: #7c3aed; }
+        .badge-js { background: #fef9c3; color: #a16207; }
+        .badge-css { background: #ffedd5; color: #c2410c; }
+        .badge-font { background: #f3f4f6; color: #4b5563; }
+        .badge-apk { background: #fee2e2; color: #dc2626; }
+        .badge-binary { background: #e2e8f0; color: #475569; }
+        .badge-other { background: #f3f4f6; color: #6b7280; }
+
+        .log-domain {
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .log-path {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 4px;
+            word-break: break-all;
+        }
+
+        .log-details {
+            margin-top: 8px;
+            padding: 8px;
+            background: #f9fafb;
+            border-radius: 6px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            font-size: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            gap: 4px;
+        }
+
+        .detail-label {
+            color: #9ca3af;
+        }
+
+        .detail-value {
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .detail-value.apk-highlight {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .apk-alert {
+            background: #fff;
+            border: 2px solid #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .apk-alert-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #dc2626;
+        }
+
+        .controls {
+            padding: 12px 16px;
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #fff;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .no-logs {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .no-logs-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .no-logs h3 {
+            font-size: 16px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .no-logs p {
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .left-panel, .right-panel {
+                flex: none;
+                height: 50%;
+            }
+
+            .stats-bar {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🛡️</div>
+            <h1>Subscriber Security</h1>
+        </div>
+        <nav class="nav">
+            <a href="/dashboard.html">Dashboard</a>
+            <a href="/live-monitor.html" class="active">Live Monitor</a>
+            <a href="/scan-results.html">Scan Results</a>
+        </nav>
+        <div class="header-right">
+            <div class="status-badge disconnected" id="connection-status">
+                <span class="status-dot"></span>
+                <span id="status-text">Connecting...</span>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="panel-header">
+                <span class="icon">📱</span>
+                <h2>Android Emulator</h2>
+            </div>
+            <iframe
+                id="emulator-frame"
+                class="emulator-frame"
+                src="/emulator/"
+                allow="clipboard-read; clipboard-write">
+            </iframe>
+        </div>
+
+        <div class="right-panel">
+            <div class="panel-header">
+                <span class="icon">🔍</span>
+                <h2>Live Traffic Logs</h2>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-icon total">📊</div>
+                    <div class="stat-info">
+                        <div class="value" id="total-events">0</div>
+                        <div class="label">Requests</div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <div class="stat-icon apk">🚨</div>
+                    <div class="stat-info">
+                        <div class="value apk" id="apk-detected">0</div>
+                        <div class="label">APK Detected</div>
+                    </div>
+                </div>
+                <div class="stat">
+                    <div class="stat-icon domains">🌐</div>
+                    <div class="stat-info">
+                        <div class="value" id="domains-count">0</div>
+                        <div class="label">Domains</div>
+                    </div>
+                </div>
+                <div class="filter-btns">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="apk">APK</button>
+                    <button class="filter-btn" data-filter="html">HTML</button>
+                    <button class="filter-btn" data-filter="json">JSON</button>
+                </div>
+            </div>
+
+            <div class="logs-container" id="logs-container">
+                <div class="no-logs" id="no-logs-message">
+                    <div class="no-logs-icon">📡</div>
+                    <h3>Waiting for traffic...</h3>
+                    <p>Browse on the emulator to see live logs</p>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="clearLogs()">🗑️ Clear</button>
+                <button class="btn" onclick="toggleAutoScroll()">📜 Auto-scroll: <span id="autoscroll-status">ON</span></button>
+                <button class="btn btn-primary" onclick="reconnect()">🔄 Reconnect</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auth check
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = '/';
+        }
+
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('username');
+            window.location.href = '/';
+        }
+
+        var WS_URL = 'ws://' + window.location.hostname + ':3001/api/events/ws';
+        var MAX_LOGS = 200;
+
+        var totalEvents = 0;
+        var apkDetected = 0;
+        var domains = {};
+        var autoScroll = true;
+        var currentFilter = 'all';
+        var ws = null;
+        var reconnectAttempts = 0;
+
+        var logsContainer = document.getElementById('logs-container');
+        var statusBadge = document.getElementById('connection-status');
+        var statusText = document.getElementById('status-text');
+
+        function updateStats() {
+            document.getElementById('total-events').textContent = totalEvents;
+            document.getElementById('apk-detected').textContent = apkDetected;
+            document.getElementById('domains-count').textContent = Object.keys(domains).length;
+        }
+
+        function setConnectionStatus(connected) {
+            if (connected) {
+                statusBadge.className = 'status-badge connected';
+                statusText.textContent = 'Live';
+            } else {
+                statusBadge.className = 'status-badge disconnected';
+                statusText.textContent = 'Disconnected';
+            }
+        }
+
+        function formatTimestamp(isoString) {
+            var date = new Date(isoString);
+            return date.toLocaleTimeString('en-US', { hour12: false }) + '.' +
+                   String(date.getMilliseconds()).padStart(3, '0');
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return '0 B';
+            var k = 1024;
+            var sizes = ['B', 'KB', 'MB', 'GB'];
+            var i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function extractPath(url) {
+            try {
+                var urlObj = new URL(url);
+                var path = urlObj.pathname;
+                if (path.length > 60) {
+                    path = path.substring(0, 57) + '...';
+                }
+                return path || '/';
+            } catch (e) {
+                return url ? url.substring(0, 60) : '/';
+            }
+        }
+
+        function createDetailRow(label, value, isHighlight) {
+            var row = document.createElement('div');
+            row.className = 'detail-row';
+
+            var labelSpan = document.createElement('span');
+            labelSpan.className = 'detail-label';
+            labelSpan.textContent = label + ': ';
+            row.appendChild(labelSpan);
+
+            var valueSpan = document.createElement('span');
+            valueSpan.className = isHighlight ? 'detail-value apk-highlight' : 'detail-value';
+            valueSpan.textContent = value;
+            row.appendChild(valueSpan);
+
+            return row;
+        }
+
+        function createLogEntry(event) {
+            var fileType = (event.fileType || 'OTHER').toLowerCase();
+            var isAPK = fileType === 'apk';
+
+            var noLogs = document.getElementById('no-logs-message');
+            if (noLogs) noLogs.remove();
+
+            var entry = document.createElement('div');
+            entry.className = 'log-entry ' + fileType;
+            entry.dataset.type = fileType;
+
+            if (isAPK) {
+                var alertDiv = document.createElement('div');
+                alertDiv.className = 'apk-alert';
+
+                var headerDiv = document.createElement('div');
+                headerDiv.className = 'apk-alert-header';
+                var warningIcon = document.createElement('span');
+                warningIcon.textContent = '⚠️';
+                headerDiv.appendChild(warningIcon);
+                var headerText = document.createTextNode(' APK DOWNLOAD DETECTED');
+                headerDiv.appendChild(headerText);
+                alertDiv.appendChild(headerDiv);
+
+                var timestampDiv = document.createElement('div');
+                timestampDiv.className = 'log-timestamp';
+                timestampDiv.textContent = formatTimestamp(event.timestamp);
+                alertDiv.appendChild(timestampDiv);
+
+                var infoDiv = document.createElement('div');
+                var badge = document.createElement('span');
+                badge.className = 'log-type-badge badge-apk';
+                badge.textContent = 'APK';
+                infoDiv.appendChild(badge);
+                var domainSpan = document.createElement('span');
+                domainSpan.className = 'log-domain';
+                domainSpan.textContent = event.destDomain || 'unknown';
+                infoDiv.appendChild(domainSpan);
+                alertDiv.appendChild(infoDiv);
+
+                var pathDiv = document.createElement('div');
+                pathDiv.className = 'log-path';
+                pathDiv.textContent = event.fileName || extractPath(event.destUrl);
+                alertDiv.appendChild(pathDiv);
+
+                var detailsDiv = document.createElement('div');
+                detailsDiv.className = 'log-details';
+                detailsDiv.appendChild(createDetailRow('File', event.fileName || 'Unknown', true));
+                detailsDiv.appendChild(createDetailRow('Size', formatBytes(event.fileSize), true));
+                detailsDiv.appendChild(createDetailRow('Source IP', event.srcIp || 'unknown', false));
+                detailsDiv.appendChild(createDetailRow('Status', event.statusCode || '200', false));
+                alertDiv.appendChild(detailsDiv);
+
+                entry.appendChild(alertDiv);
+            } else {
+                var timestampDiv = document.createElement('div');
+                timestampDiv.className = 'log-timestamp';
+                timestampDiv.textContent = formatTimestamp(event.timestamp);
+                entry.appendChild(timestampDiv);
+
+                var infoDiv = document.createElement('div');
+                var badge = document.createElement('span');
+                badge.className = 'log-type-badge badge-' + fileType;
+                badge.textContent = fileType.toUpperCase();
+                infoDiv.appendChild(badge);
+                var domainSpan = document.createElement('span');
+                domainSpan.className = 'log-domain';
+                domainSpan.textContent = event.destDomain || 'unknown';
+                infoDiv.appendChild(domainSpan);
+                entry.appendChild(infoDiv);
+
+                var pathDiv = document.createElement('div');
+                pathDiv.className = 'log-path';
+                pathDiv.textContent = extractPath(event.destUrl);
+                entry.appendChild(pathDiv);
+
+                var detailsDiv = document.createElement('div');
+                detailsDiv.className = 'log-details';
+                detailsDiv.appendChild(createDetailRow('Size', formatBytes(event.fileSize), false));
+                detailsDiv.appendChild(createDetailRow('Status', event.statusCode || '200', false));
+                detailsDiv.appendChild(createDetailRow('Method', event.method || 'GET', false));
+                detailsDiv.appendChild(createDetailRow('Source', event.srcIp || 'unknown', false));
+                entry.appendChild(detailsDiv);
+            }
+
+            if (currentFilter !== 'all' && currentFilter !== fileType) {
+                entry.style.display = 'none';
+            }
+
+            return entry;
+        }
+
+        function addLog(event) {
+            var entry = createLogEntry(event);
+            logsContainer.insertBefore(entry, logsContainer.firstChild);
+
+            totalEvents++;
+            domains[event.destDomain] = true;
+            if ((event.fileType || '').toUpperCase() === 'APK') {
+                apkDetected++;
+            }
+            updateStats();
+
+            while (logsContainer.children.length > MAX_LOGS) {
+                logsContainer.removeChild(logsContainer.lastChild);
+            }
+
+            if (autoScroll) {
+                logsContainer.scrollTop = 0;
+            }
+        }
+
+        function clearLogs() {
+            while (logsContainer.firstChild) {
+                logsContainer.removeChild(logsContainer.firstChild);
+            }
+
+            var noLogsDiv = document.createElement('div');
+            noLogsDiv.className = 'no-logs';
+            noLogsDiv.id = 'no-logs-message';
+
+            var iconDiv = document.createElement('div');
+            iconDiv.className = 'no-logs-icon';
+            iconDiv.textContent = '📡';
+            noLogsDiv.appendChild(iconDiv);
+
+            var h3 = document.createElement('h3');
+            h3.textContent = 'Logs cleared';
+            noLogsDiv.appendChild(h3);
+
+            var p = document.createElement('p');
+            p.textContent = 'Waiting for new traffic...';
+            noLogsDiv.appendChild(p);
+
+            logsContainer.appendChild(noLogsDiv);
+
+            totalEvents = 0;
+            apkDetected = 0;
+            domains = {};
+            updateStats();
+        }
+
+        function toggleAutoScroll() {
+            autoScroll = !autoScroll;
+            document.getElementById('autoscroll-status').textContent = autoScroll ? 'ON' : 'OFF';
+        }
+
+        function applyFilter(filter) {
+            currentFilter = filter;
+
+            var buttons = document.querySelectorAll('.filter-btn');
+            for (var i = 0; i < buttons.length; i++) {
+                var btn = buttons[i];
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            }
+
+            var entries = document.querySelectorAll('.log-entry');
+            for (var j = 0; j < entries.length; j++) {
+                var entry = entries[j];
+                if (filter === 'all' || entry.dataset.type === filter) {
+                    entry.style.display = '';
+                } else {
+                    entry.style.display = 'none';
+                }
+            }
+        }
+
+        function connect() {
+            console.log('Connecting to WebSocket:', WS_URL);
+            statusText.textContent = 'Connecting...';
+
+            try {
+                ws = new WebSocket(WS_URL);
+
+                ws.onopen = function() {
+                    console.log('WebSocket connected');
+                    setConnectionStatus(true);
+                    reconnectAttempts = 0;
+                };
+
+                ws.onmessage = function(event) {
+                    try {
+                        var data = JSON.parse(event.data);
+                        if (data.type === 'event' && data.data) {
+                            if (data.data.source === 'mitmproxy') {
+                                addLog(data.data);
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error parsing message:', e);
+                    }
+                };
+
+                ws.onclose = function() {
+                    console.log('WebSocket disconnected');
+                    setConnectionStatus(false);
+                    scheduleReconnect();
+                };
+
+                ws.onerror = function(error) {
+                    console.error('WebSocket error:', error);
+                    setConnectionStatus(false);
+                };
+
+            } catch (e) {
+                console.error('Failed to create WebSocket:', e);
+                setConnectionStatus(false);
+                scheduleReconnect();
+            }
+        }
+
+        function scheduleReconnect() {
+            reconnectAttempts++;
+            var delay = Math.min(5000 * reconnectAttempts, 30000);
+            console.log('Reconnecting in ' + delay + 'ms...');
+            setTimeout(connect, delay);
+        }
+
+        function reconnect() {
+            if (ws) {
+                ws.close();
+            }
+            reconnectAttempts = 0;
+            connect();
+        }
+
+        var filterButtons = document.querySelectorAll('.filter-btn');
+        for (var i = 0; i < filterButtons.length; i++) {
+            filterButtons[i].addEventListener('click', function(e) {
+                applyFilter(e.target.dataset.filter);
+            });
+        }
+
+        setInterval(function() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send('ping');
+            }
+        }, 30000);
+
+        window.onload = function() {
+            connect();
+        };
+    </script>
+</body>
+</html>
